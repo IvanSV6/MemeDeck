@@ -5,7 +5,7 @@
 ![Windows x64](https://img.shields.io/badge/Windows-x64-5865F2?style=flat-square)
 ![.NET Framework](https://img.shields.io/badge/.NET_Framework-4.8-7355CC?style=flat-square)
 [![MIT](https://img.shields.io/badge/license-MIT-32B48B?style=flat-square)](LICENSE)
-[![Local build](https://img.shields.io/badge/local_build-v1.0.0_passing-29966B?style=flat-square)](.github/workflows/build.yml)
+[![Windows build](https://github.com/IvanSV6/MemeDeck/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/IvanSV6/MemeDeck/actions/workflows/build.yml)
 
 **A Windows soundboard for Discord voice chats**
 
@@ -19,7 +19,7 @@ Play a sound from a game or another window while talking. MemeDeck filters the m
 
 ## Install
 
-1. Download `MemeDeck-v1.0.0-win-x64.zip` from **Releases**, or [build it locally](#build).
+1. Download `MemeDeck-v1.0.0-win-x64.zip` from [Releases](https://github.com/IvanSV6/MemeDeck/releases/latest), or [build it locally](#build).
 2. Extract the entire ZIP to a permanent folder on Windows 10 or 11 x64 with .NET Framework 4.8. Keep `rnnoise.dll` beside `MemeDeck.exe`.
 3. Run the application, select headphones under **Вывод звука** and click **Пинг**. Local playback works without VB-CABLE.
 
@@ -77,7 +77,7 @@ Run PowerShell at the repository root on Windows x64 with .NET Framework 4.8.
 
 The script restores pinned NuGet packages, verifies SHA-256 hashes, compiles with Windows MSBuild and runs isolated smoke tests. The ZIP and checksum appear in `dist`. Add `-Screenshots` to refresh the preview images. Open `MemeDeck.sln` in Visual Studio after restoring dependencies.
 
-[GitHub Actions](.github/workflows/build.yml) checks main and pull requests. Pushing a version tag such as `v1.0.0` that matches the executable creates a release with the ZIP and checksum. The local build badge records the Windows verification for v1.0.0.
+[GitHub Actions](.github/workflows/build.yml) checks main and pull requests. Pushing a version tag such as `v1.0.0` that matches the executable creates a release with the ZIP and checksum.
 
 ## License
 

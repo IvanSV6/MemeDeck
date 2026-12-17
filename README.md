@@ -5,7 +5,7 @@
 ![Windows x64](https://img.shields.io/badge/Windows-x64-5865F2?style=flat-square)
 ![.NET Framework](https://img.shields.io/badge/.NET_Framework-4.8-7355CC?style=flat-square)
 [![MIT](https://img.shields.io/badge/license-MIT-32B48B?style=flat-square)](LICENSE)
-[![Local build](https://img.shields.io/badge/local_build-v1.0.0_passing-29966B?style=flat-square)](.github/workflows/build.yml)
+[![Windows build](https://github.com/IvanSV6/MemeDeck/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/IvanSV6/MemeDeck/actions/workflows/build.yml)
 
 **Звуковая панель для голосовых чатов Discord под Windows**
 
@@ -24,7 +24,7 @@ MemeDeck смешивает голос с музыкой и короткими �
 
 ## Установка
 
-1. В разделе **Releases** выберите архив приложения `MemeDeck-v1.0.0-win-x64.zip`. Для самостоятельной сборки используйте [инструкцию ниже](#сборка).
+1. В разделе [Releases](https://github.com/IvanSV6/MemeDeck/releases/latest) выберите архив приложения `MemeDeck-v1.0.0-win-x64.zip`. Для самостоятельной сборки используйте [инструкцию ниже](#сборка).
 2. На Windows 10 или 11 x64 с .NET Framework 4.8 распакуйте все файлы в постоянную папку. Оставьте `rnnoise.dll` рядом с `MemeDeck.exe`.
 3. Запустите приложение, выберите наушники и нажмите **Пинг**. Локальное воспроизведение работает без драйвера.
 
@@ -85,7 +85,7 @@ MemeDeck смешивает голос с музыкой и короткими �
 
 Скрипт загрузит закреплённые пакеты NuGet, проверит SHA-256, соберёт приложение через системный MSBuild, выполнит изолированные тесты и создаст ZIP и контрольную сумму в `dist`. Для обновления скриншотов добавьте `-Screenshots`. После восстановления пакетов можно открыть `MemeDeck.sln` в Visual Studio.
 
-[GitHub Actions](.github/workflows/build.yml) запускает проверку при изменениях в main и pull request. Отправка тега вида `v1.0.0`, совпадающего с версией приложения, создаёт релиз с архивом и SHA-256. Значок local build отражает проверку версии 1.0.0 на Windows.
+[GitHub Actions](.github/workflows/build.yml) запускает проверку при изменениях в main и pull request. Отправка тега вида `v1.0.0`, совпадающего с версией приложения, создаёт релиз с архивом и SHA-256.
 
 ## Лицензия
 
