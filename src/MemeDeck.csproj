@@ -1,0 +1,40 @@
+﻿<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <ProjectGuid>{F01C28A0-A20D-414B-A6AD-A320A7D13D04}</ProjectGuid>
+    <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
+    <PlatformTarget>x64</PlatformTarget>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <TargetFrameworkRootPath>$(MSBuildProjectDirectory)\..\packages\refs\build\</TargetFrameworkRootPath>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>MemeDeck</AssemblyName>
+    <ApplicationIcon>Resources\icon.ico</ApplicationIcon>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Test' ">
+    <DefineConstants>TEST</DefineConstants>
+    <OutputType>Exe</OutputType>
+    <StartupObject>Smoke</StartupObject>
+    <AssemblyName>Smoke</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="NAudio">
+      <HintPath>..\packages\audio\lib\net35\NAudio.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Compile Include="Program.cs;Audio\*.cs;Hotkeys\*.cs;Settings\*.cs;UI\*.cs" />
+    <Compile Include="..\tests\Smoke.cs" Condition=" '$(Configuration)' == 'Test' "/>
+    <EmbeddedResource Include="..\packages\audio\lib\net35\NAudio.dll"><LogicalName>audio</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="Resources\map.txt"><LogicalName>catalog</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="..\THIRD-PARTY-NOTICES.md"><LogicalName>license</LogicalName></EmbeddedResource>
+    <Content Include="..\packages\noise\runtimes\win-x64\native\rnnoise.dll">
+      <Link>rnnoise.dll</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

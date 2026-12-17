@@ -1,0 +1,53 @@
+name: Windows build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build, run isolated tests and package
+        shell: pwsh
+        run: ./scripts/build.ps1
+      - name: Check version tag
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          if (!(Test-Path -LiteralPath "dist/MemeDeck-$env:GITHUB_REF_NAME-win-x64.zip")) {
+            throw 'Tag must match AssemblyVersion'
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MemeDeck-win-x64
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MemeDeck-win-x64
+          path: dist
+      - name: Create release with ZIP and checksum
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $assets = (Get-ChildItem dist -File).FullName
+          gh release create "$env:GITHUB_REF_NAME" @assets --repo "$env:GITHUB_REPOSITORY" --verify-tag --generate-notes
