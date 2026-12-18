@@ -10,116 +10,34 @@ using NAudio.Wave.SampleProviders;
 
 partial class Board : Form
 {
-    List<string>[] packs =
-        new List<string>[] { new List<string>(), new List<string>(), new List<string>(), new List<string>() };
-    readonly string[] packNames = { "Основной", "Anime Voice", "Anime Mix", "Русские 18+" };
-    Tile[] tabs = new Tile[4];
-    int active, cable = -1;
-    List<string> files
+    readonly List<string> files = new List<string>();
+    readonly ToolTip tips = new ToolTip { InitialDelay = 300, ReshowDelay = 100, AutoPopDelay = 15000 };
+    readonly string prefs = Path.Combine(DataRoot, "sounds.txt");
+    int cable = -1;
+    Label libraryTitle;
+
+    string Caption(string path)
     {
-        get {
-            return packs[active];
-        }
+        return path == stopKey ? "Стоп" : Path.GetFileNameWithoutExtension(path);
     }
-    string prefs
+
+    void LoadLibrary()
     {
-        get {
-            return Path.Combine(DataRoot, active == 0   ? "sounds.txt"
-                                          : active == 1 ? "crew-voice-1.txt"
-                                          : active == 2 ? "anime-mix.txt"
-                                                        : "ru-memes.txt");
-        }
-    }
-    Dictionary<string, string[]> info = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
-    Dictionary<string, string> moved = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-    ToolTip tips = new ToolTip() { InitialDelay = 300, ReshowDelay = 100, AutoPopDelay = 15000 };
-    void Catalog()
-    {
-        string folder = Path.Combine(Application.StartupPath, "Экипаж");
-        using (var input =
-                   new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("catalog")))
+        string dir = Path.Combine(Application.StartupPath, "Мемы");
+        if (File.Exists(prefs))
+            files.AddRange(File.ReadAllLines(prefs));
+        else if (Directory.Exists(dir))
         {
-            string line;
-            while ((line = input.ReadLine()) != null)
-            {
-                var r = line.Split('|');
-                string path = Path.Combine(folder, r[1]);
-                info[path] = r;
-                moved[Path.Combine(folder, r[0])] = path;
-            }
+            var paths = Directory.GetFiles(dir, "*.wav");
+            Array.Sort(paths, StringComparer.OrdinalIgnoreCase);
+            files.AddRange(paths);
         }
-    }
-    string Caption(string p)
-    {
-        if (p == stopKey)
-            return "Стоп";
-        string[] r;
-        return info.TryGetValue(p, out r) ? r[2] + " · " + r[3] : Path.GetFileNameWithoutExtension(p);
-    }
-    void ReadList()
-    {
-        foreach (var item in File.ReadAllLines(prefs))
-        {
-            string path;
-            files.Add(moved.TryGetValue(item, out path) ? path : item);
-        }
-        if (active == 1)
-        {
-            var stock = files.FindAll(x => info.ContainsKey(x));
-            stock.Sort(StringComparer.OrdinalIgnoreCase);
-            int j = 0;
-            for (int i = 0; i < files.Count; i++)
-                if (info.ContainsKey(files[i]))
-                    files[i] = stock[j++];
-        }
-    }
-    void LoadPacks()
-    {
-        Catalog();
-        for (active = 0; active < packs.Length; active++)
-        {
-            if (File.Exists(prefs))
-                ReadList();
-            else
-            {
-                string dir = Path.Combine(Application.StartupPath, active == 0   ? "Мемы"
-                                                                   : active == 1 ? "Экипаж"
-                                                                   : active == 2 ? "Anime Mix"
-                                                                                 : "Русские 18+");
-                if (Directory.Exists(dir))
-                {
-                    var paths = Directory.GetFiles(dir, "*.wav");
-                    Array.Sort(paths, StringComparer.OrdinalIgnoreCase);
-                    files.AddRange(paths);
-                }
-            }
-        }
-        for (int j = 0; j < tabs.Length; j++)
-        {
-            int idx = j;
-            tabs[idx] = B(this, 298 + idx * 170, 91, 163, 40, packNames[idx], panel, () => SwitchPack(idx));
-        }
+        libraryTitle = L(this, 298, 96, 450, "", 13, Color.White, true);
         count = L(this, 547, 24, 82, "", 9, muted, true);
-        SwitchPack(0);
-    }
-    void SwitchPack(int index)
-    {
-        active = index;
         SetCaption();
-        search.Clear();
-        pads.AutoScrollPosition = Point.Empty;
         DrawPads();
     }
-    void UpdateTabs()
-    {
-        for (int i = 0; i < tabs.Length; i++)
-        {
-            tabs[i].Text = packNames[i] + "   " + packs[i].Count;
-            tabs[i].fill = i == active ? blue : panel;
-            tabs[i].ink = i == active ? Color.White : muted;
-            tabs[i].Invalidate();
-        }
-    }
+
     void Pick()
     {
         using (var d = new OpenFileDialog() {
@@ -192,16 +110,12 @@ partial class Board : Form
             string p = path;
             int k = ++i;
             string name = Caption(p);
-            string[] row;
-            bool anime = info.TryGetValue(p, out row);
-            string description = anime ? row[4] : "";
-            if ((name + " " + description + (anime && row[2] == "24" ? " Ямете кудасай" : ""))
-                    .IndexOf(query, StringComparison.CurrentCultureIgnoreCase) < 0)
+            if (name.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) < 0)
                 continue;
-            var b = B(pads, 0, 0, 212, anime ? 139 : 104, "", panel, () => Play(p));
+            var b = B(pads, 0, 0, 212, 104, "", panel, () => Play(p));
             b.Margin = new Padding(0, 0, 12, 12);
             b.AccessibleName = name;
-            tips.SetToolTip(b, name + (anime ? "\n" + description : "") + "\n" + KeyLabel(p) +
+            tips.SetToolTip(b, name + "\n" + KeyLabel(p) +
                                    "   •   ПКМ — назначить клавишу");
             b.art = g =>
             {
@@ -213,15 +127,7 @@ partial class Board : Form
                 if (shortcut != "")
                     Tile.Txt(g, shortcut, 51, 16, 155, 30, shortcut.Length > 18 ? 8 : 9,
                              shortcut.StartsWith("Занято") ? Color.LightSalmon : muted, false, true);
-                if (anime)
-                {
-                    string[] parts = row[3].Split(new[] { " — " }, StringSplitOptions.None);
-                    Tile.Txt(g, row[2] + "   " + (parts.Length > 1 ? parts[0] : ""), 12, 51, 190, 22, 9, accent,
-                             true, false);
-                    Tile.Txt(g, parts[parts.Length - 1], 12, 73, 190, 26, 10, Color.White, true, false);
-                    Tile.Txt(g, description, 12, 101, 190, 25, 9, muted, false, false);
-                }
-                else if (name.Length > 21 && name.Contains(" — "))
+                if (name.Length > 21 && name.Contains(" — "))
                 {
                     int split = name.LastIndexOf(" — ", StringComparison.Ordinal);
                     Tile.Txt(g, name.Substring(0, split), 12, 51, 190, 23, 10, Color.White, true, false);
@@ -240,7 +146,7 @@ partial class Board : Form
                                              Save();
                                          });
         }
-        UpdateTabs();
+        libraryTitle.Text = "Основной  ·  " + files.Count;
         count.Text = query == "" ? "" : pads.Controls.Count + " из " + files.Count;
         if (pads.Controls.Count == 0)
         {

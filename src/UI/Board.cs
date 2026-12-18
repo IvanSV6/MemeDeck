@@ -210,7 +210,7 @@ partial class Board : Form
         DragDrop += (s, e) => Append((string[])e.Data.GetData(DataFormats.FileDrop));
         SetupTray();
         ReadBindings();
-        LoadPacks();
+        LoadLibrary();
         var timer = new Timer() { Interval = 200 };
         timer.Tick += (s, e) =>
         {
@@ -280,7 +280,7 @@ partial class Board : Form
             "Discord. В MemeDeck оставьте RNNoise включённым. Фильтр обрабатывает только микрофон. При " +
             "режиме рации удерживайте кнопку разговора.\n\n4. Крестик сворачивает программу в трей. Для " +
             "полного закрытия выберите «Выход» в меню значка. Перед выходом верните вход Discord на обычный " +
-            "микрофон.\n\nПКМ по звуку → «Назначить клавишу». Сочетания работают во всех паках. Стоп " +
+            "микрофон.\n\nПКМ по звуку → «Назначить клавишу». Сочетания работают в трее. Стоп " +
             "оставляет голос включённым.",
             "MemeDeck");
     }

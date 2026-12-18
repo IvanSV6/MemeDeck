@@ -14,11 +14,7 @@ partial class Board : Form
     {
         if (!quitting)
             tray.Text = capture == null ? "MemeDeck • Передача выключена" : "MemeDeck • Передача включена";
-        Text = "MemeDeck" + (capture != null ? " • Передача включена" : "") +
-               (active == 1   ? " • Anime Voice Pack v2.1 (Full)"
-                : active == 2 ? " • Anime Mix"
-                : active == 3 ? " • Русские 18+"
-                              : "");
+        Text = "MemeDeck" + (capture != null ? " • Передача включена" : "");
     }
     readonly NotifyIcon tray = new NotifyIcon();
     readonly ContextMenuStrip trayMenu = new ContextMenuStrip();

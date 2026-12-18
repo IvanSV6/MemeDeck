@@ -116,10 +116,9 @@ partial class Board : Form
     {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         yield return stopKey;
-        foreach (var pack in packs)
-            foreach (var p in pack)
-                if (seen.Add(p))
-                    yield return p;
+        foreach (var p in files)
+            if (seen.Add(p))
+                yield return p;
     }
     void RefreshKeys()
     {

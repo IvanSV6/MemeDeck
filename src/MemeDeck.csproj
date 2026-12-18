@@ -30,7 +30,6 @@
     <Compile Include="Program.cs;Audio\*.cs;Hotkeys\*.cs;Settings\*.cs;UI\*.cs" />
     <Compile Include="..\tests\Smoke.cs" Condition=" '$(Configuration)' == 'Test' "/>
     <EmbeddedResource Include="..\packages\audio\lib\net35\NAudio.dll"><LogicalName>audio</LogicalName></EmbeddedResource>
-    <EmbeddedResource Include="Resources\map.txt"><LogicalName>catalog</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="..\THIRD-PARTY-NOTICES.md"><LogicalName>license</LogicalName></EmbeddedResource>
     <Content Include="..\packages\noise\runtimes\win-x64\native\rnnoise.dll">
       <Link>rnnoise.dll</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

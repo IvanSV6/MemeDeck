@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Show only the main library and its six demo sounds. Ignore other pack lists and shortcuts without deleting them.
+- Remove the embedded secondary catalog and update the screenshots.
+
 ## 1.0.0
 
 - First standalone Windows x64 package with six original chimes.

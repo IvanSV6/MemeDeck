@@ -10,15 +10,11 @@ using NAudio.Wave.SampleProviders;
 
 partial class Board : Form
 {
-    string PacksFor(string path)
+    string CategoryFor(string path)
     {
         if (path == stopKey)
             return "Управление";
-        var found = new List<string>();
-        for (int i = 0; i < packs.Length; i++)
-            if (packs[i].Exists(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase)))
-                found.Add(packNames[i]);
-        return string.Join(" / ", found);
+        return "Основной";
     }
     void KeyWindow(Form owner)
     {
@@ -73,7 +69,7 @@ partial class Board : Form
                                                                      : Color.FromArgb(28, 29, 36)))
                     g.FillRectangle(brush, e.Bounds);
                 string key = KeyLabel(p);
-                Tile.Txt(g, PacksFor(p), 10, y, 151, 45, 9, sel ? Color.White : muted, false, false);
+                Tile.Txt(g, CategoryFor(p), 10, y, 151, 45, 9, sel ? Color.White : muted, false, false);
                 Tile.Txt(g, Caption(p), 165, y, 303, 45, 10, Color.White, true, false);
                 Tile.Txt(g, key == "" ? "Назначить" : key, 478, y, 192, 45, 9,
                          key == ""                 ? muted
@@ -103,7 +99,7 @@ partial class Board : Form
                 clear.ink = has ? Color.LightSalmon : Color.Gray;
                 clear.Invalidate();
                 infoLine.Text = p == null ? "Покажи все звуки, чтобы назначить клавишу."
-                                          : PacksFor(p) + "   /   " + Caption(p) + "     •     " +
+                                          : CategoryFor(p) + "   /   " + Caption(p) + "     •     " +
                                                 (has ? KeyLabel(p) : "Без клавиши");
             };
             Action<string> refresh = keep =>
@@ -118,7 +114,7 @@ partial class Board : Form
                         n++;
                     if (!bound && only)
                         continue;
-                    if ((PacksFor(path) + " " + Caption(path) + " " + KeyLabel(path))
+                    if ((CategoryFor(path) + " " + Caption(path) + " " + KeyLabel(path))
                             .IndexOf(query.Text.Trim().Replace(" + ", "+"),
                                      StringComparison.CurrentCultureIgnoreCase) < 0)
                         continue;
@@ -316,7 +312,7 @@ partial class Board : Form
             {
                 L(f, 22, 14, 480, "Горячая клавиша", 16, Color.White, true);
                 L(f, 23, 50, 482,
-                  path == stopKey ? "Остановить воспроизведение" : PacksFor(path) + "   /   " + Caption(path),
+                  path == stopKey ? "Остановить воспроизведение" : CategoryFor(path) + "   /   " + Caption(path),
                   10, muted);
                 var display = L(f, 24, 94, 482,
                                 choice < 0 ? (KeyLabel(path) == "" ? "Нажми сочетание клавиш" : KeyLabel(path))
@@ -326,7 +322,7 @@ partial class Board : Form
                 display.BackColor = panel;
                 display.TextAlign = ContentAlignment.MiddleCenter;
                 var note = L(f, 22, 156, 486, "Зажми Menu и нажми 1, 2 или другую клавишу.", 10, muted);
-                L(f, 22, 188, 486, "Клавиша работает во всех паках, включая режим в трее.", 9, muted);
+                L(f, 22, 188, 486, "Клавиша работает даже при свёрнутом окне.", 9, muted);
                 Action<int> choose = v =>
                 {
                     choice = v;

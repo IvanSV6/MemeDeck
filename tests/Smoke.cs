@@ -27,6 +27,7 @@ class Smoke
     static void Run(string shots)
     {
         Demo.Create();
+        Board.SeedLegacyProfile();
         using (var form = new Board(false))
         {
             form.Verify(shots);
@@ -89,6 +90,13 @@ partial class Board
                 client.Save(path, System.Drawing.Imaging.ImageFormat.Png);
         }
     }
+    public static void SeedLegacyProfile()
+    {
+        Directory.CreateDirectory(DataRoot);
+        foreach (var list in new[] { "crew-voice-1.txt", "anime-mix.txt", "ru-memes.txt" })
+            File.WriteAllText(Path.Combine(DataRoot, list), Path.Combine(DataRoot, list + ".wav"));
+    }
+
     public void Verify(string shots)
     {
         StartPosition = FormStartPosition.Manual;
@@ -97,7 +105,8 @@ partial class Board
         Show();
         Application.DoEvents();
         Check(!autoVoice && !HasStartup() && cable < 0 && capture == null && output == null, "offline startup");
-        Check(files.Count == 6 && info.Count > 0, "demos and catalog");
+        Check(files.Count == 6 && libraryTitle.Text == "Основной  ·  6" &&
+              new System.Collections.Generic.List<string>(AllSounds()).Count == 7, "one library, six demos and stop");
         cleaner.Init();
         cleaner.Push(new byte[960], 960, mix.mic);
         cleaner.Dispose();
@@ -137,16 +146,14 @@ partial class Board
         StoreBinding(first, MenuFlag | 49);
         bindings.Clear();
         ReadBindings();
-        SwitchPack(3);
         Check(bindings[TagFor(first)] == 0x831 && KeyText(0x831) == "Menu+1",
-              "cross-pack shortcut persistence");
+              "shortcut persistence");
         taken[0x831] = first;
         Check(MenuEvent(93, true, 0) && MenuEvent(49, true, 0) && MenuEvent(49, false, 0) &&
                   MenuEvent(93, false, 0),
               "Menu chord");
         taken.Clear();
         StoreBinding(first, 0);
-        SwitchPack(0);
         search.Text = "Пинг";
         Check(pads.Controls.Count == 1, "search");
         search.Clear();
